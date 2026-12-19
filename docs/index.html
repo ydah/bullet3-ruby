@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run a Bullet physics simulation | bullet3</title>
+  <meta name="description" content="Ruby bindings for the Bullet Physics SDK with low-level C++ bindings and a Ruby-friendly simulation layer.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">bullet3</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/bullet3-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Run a Bullet physics simulation</h1>
+    <p>Ruby bindings for the Bullet Physics SDK with low-level C++ bindings and a Ruby-friendly simulation layer.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.1.0.</p>
+      <pre><code>gem install bullet3</code></pre>
+      <a href="https://github.com/ydah/bullet3-ruby#installation">Installation on GitHub</a>
+      <a href="https://rubygems.org/gems/bullet3">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "bullet3"
+
+v = Bullet3::Vector3.new(1, 2, 3)
+axis = Bullet3::Vector3.new(0, 0, 1)
+rotation = Bullet3::Quaternion.from_axis_angle(axis, Math::PI / 2)
+transform = Bullet3::Transform.new(rotation, Bullet3::Vector3.new(1, 0, 0))
+
+p transform * v</code></pre>
+      <a href="https://github.com/ydah/bullet3-ruby#usage">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/bullet3">RubyGems</a>
+  <a href="https://github.com/ydah/bullet3-ruby#readme">README</a>
+  <a href="https://github.com/ydah/bullet3-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>

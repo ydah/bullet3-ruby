@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | bullet3</title>
+  <meta name="description" content="Ruby bindings for the Bullet Physics SDK with low-level C++ bindings and a Ruby-friendly simulation layer.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">bullet3</a>
+    <a href="https://github.com/ydah/bullet3-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a href="#implemented-scope">Implemented Scope</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/bullet3-ruby#readme">bullet3 README on main</a>. Check the <a href="https://rubygems.org/gems/bullet3">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-ruby">require &quot;bullet3&quot;
+
+v = Bullet3::Vector3.new(1, 2, 3)
+axis = Bullet3::Vector3.new(0, 0, 1)
+rotation = Bullet3::Quaternion.from_axis_angle(axis, Math::PI / 2)
+transform = Bullet3::Transform.new(rotation, Bullet3::Vector3.new(1, 0, 0))
+
+p transform * v
+</code></pre>
+<p>High-level direct simulation:</p>
+<pre><code class="language-ruby">sim = Bullet3::Simulation.new
+sim.set_gravity(0, -10, 0)
+
+plane = sim.create_collision_shape(:static_plane, normal: [0, 1, 0], offset: 0)
+sphere = sim.create_collision_shape(:sphere, radius: 1.0)
+
+sim.create_rigid_body(mass: 0.0, collision_shape: plane)
+body = sim.create_rigid_body(mass: 1.0, collision_shape: sphere, position: [0, 10, 0])
+
+120.times { sim.step_simulation(time_step: 1.0 / 60.0, fixed_time_step: 1.0 / 60.0) }
+p sim.get_base_position_and_orientation(body)
+puts sim.get_contact_points(body_a: body).inspect
+</code></pre>
+<p>By default <code>require &quot;bullet3&quot;</code> loads the native extension when it has been
+compiled. Set <code>BULLET3_SKIP_NATIVE=1</code> to force the pure Ruby fallback for
+non-native classes.</p>
+<p>Primitive URDF loading and data paths:</p>
+<pre><code class="language-ruby">sim = Bullet3::Simulation.new
+sim.set_gravity(0, 0, -10)
+
+plane = sim.load_urdf(&quot;plane.urdf&quot;, use_fixed_base: true)
+cube = sim.load_urdf(&quot;cube.urdf&quot;, base_position: [0, 0, 3])
+
+120.times { sim.step_simulation(time_step: 1.0 / 60.0) }
+p sim.get_aabb(cube)
+p sim.get_contact_points(body_a: plane, body_b: cube)
+</code></pre>
+<p>Lower-level APIs are available for direct Bullet3 usage:</p>
+<pre><code class="language-ruby">world = Bullet3::CollisionWorld.create
+shape = Bullet3::Shapes::SphereShape.new(1.0)
+object = Bullet3::CollisionObject.new(shape)
+world.add_collision_object(object)
+
+p world.ray_test([0, 5, 0], [0, -5, 0])
+</code></pre>
+<p>Native <code>.bullet</code> serialization and import:</p>
+<pre><code class="language-ruby">sim = Bullet3::Simulation.new
+shape = sim.create_collision_shape(:sphere, radius: 1.0)
+sim.create_rigid_body(mass: 0.0, collision_shape: shape)
+
+sim.save_bullet(&quot;world.bullet&quot;)
+
+loaded = Bullet3::Simulation.new
+importer = loaded.load_bullet(&quot;world.bullet&quot;)
+p importer.num_rigid_bodies
+</code></pre>
+<p><code>.bullet</code> import support is enabled when Bullet's WorldImporter extras are
+available at build time. Set <code>BULLET3_EXTRAS_SOURCE_DIR</code> to Bullet's
+<code>Extras/Serialize</code> source directory before compiling if your system Bullet
+package does not ship those libraries.</p>
+<p>Debug drawing via Bullet3's <code>btIDebugDraw</code> interface:</p>
+<pre><code class="language-ruby">drawer = Bullet3::DebugDraw.new
+drawer.debug_mode = Bullet3::DebugDraw::DRAW_WIREFRAME | Bullet3::DebugDraw::DRAW_AABB
+sim.debug_draw_world(drawer)
+
+p drawer.lines.first
+</code></pre>
+<h2 id="implemented-scope">Implemented Scope</h2>
+<ul>
+<li>LinearMath: <code>Vector3</code>, <code>Quaternion</code>, <code>Matrix3x3</code>, <code>Transform</code></li>
+<li>Collision shapes: primitive, compound, convex hull, triangle mesh,
+convex triangle mesh, multi-sphere, heightfield</li>
+<li>Collision world: standalone collision objects, broadphases, ray tests,
+contact tests, pair tests, closest points</li>
+<li>Dynamics: rigid bodies, motion states, default/explicit worlds,
+constraints, contact manifolds, GVL-free stepping</li>
+<li>Extras: raycast vehicles, soft bodies, multibodies</li>
+<li>High-level API: direct/gui/shared-memory compatible local simulation modes,
+primitive body creation, single- and multi-link URDF, SDF and MJCF primitive
+import, ray/contact/AABB helpers, base pose, joint state/control helpers,
+camera ray rendering, JSON world snapshots, native <code>.bullet</code> serialization
+and import, debug drawing, dynamics updates, reset/disconnect</li>
+</ul>
+<p>Remaining limitations: GUI and shared-memory modes run through the same local
+simulation backend, and camera images use the built-in ray renderer rather than
+TinyRenderer/OpenGL.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/bullet3">RubyGems</a>
+  <a href="https://github.com/ydah/bullet3-ruby#readme">README</a>
+  <a href="https://github.com/ydah/bullet3-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
