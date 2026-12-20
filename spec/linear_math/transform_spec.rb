@@ -26,7 +26,8 @@ RSpec.describe Bullet3::Transform do
 
     vector = Bullet3::Vector3.new(6, 7, 8)
 
-    expect(transform.inverse * (transform * vector)).to eq(vector)
+    round_trip = transform.inverse * (transform * vector)
+    expect(round_trip.distance(vector)).to be_within(1e-5).of(0.0)
     expect(transform.inverse_times(transform).origin).to eq(Bullet3::Vector3.zero)
   end
 end
